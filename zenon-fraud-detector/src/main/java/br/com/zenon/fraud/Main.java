@@ -1,4 +1,4 @@
-package br.com.zenon.zenonfrauddetector;
+package br.com.zenon.fraud;
 
 public class Main {
 
