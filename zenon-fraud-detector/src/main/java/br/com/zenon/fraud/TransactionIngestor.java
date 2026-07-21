@@ -11,7 +11,7 @@ public class TransactionIngestor {
 
     public Optional<ArrayList<Transaction>> readTransactions(String fileName) throws IOException {
         var transactions = new ArrayList<Transaction>(0);
-        var lines = Files.readAllLines(Path.of(fileName));
+        var lines = Files.lines(Path.of(fileName)).limit(50_000).toList();
         for (int i = 1; i < lines.size(); i++) {
             var row = lines.get(i);
             var cols = row.split(",");
@@ -27,8 +27,8 @@ public class TransactionIngestor {
                         new TransactionCustomer(parseName(cols[6]),
                                 BigDecimal.valueOf(parseDouble(cols[7], "oldBalance ")),
                                 BigDecimal.valueOf(parseDouble(cols[8], "newBalance "))),
-                        Boolean.parseBoolean(cols[9]),
-                        Boolean.parseBoolean(cols[10])
+                        cols[9].equals("1"),
+                        cols[10].equals("1")
                 ));
             } catch (Exception e) {
                 System.err.println("Erro: " + row + " | " + e.getClass().getSimpleName() + ": " + e.getMessage());

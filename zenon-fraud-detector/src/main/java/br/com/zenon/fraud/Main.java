@@ -11,8 +11,15 @@ public class Main {
 
         var transactionIngestor = new TransactionIngestor();
         try {
-            var transactions = transactionIngestor.readTransactions(basePath + invalidFile);
-            transactions.ifPresent(transactionArrayList -> transactionArrayList.forEach(System.out::println));
+            var transactions = transactionIngestor.readTransactions(basePath + validFile);
+            transactions.ifPresent((values) ->{
+                var fraudeAnalyzer = new FraudeAnalyzer();
+                fraudeAnalyzer.printFraudAmount(values);
+                fraudeAnalyzer.printMaxFraud(values, 3);
+                fraudeAnalyzer.printSuspect(values);
+                fraudeAnalyzer.printLoss(values);
+                fraudeAnalyzer.printFraudsByType(values);
+            });
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
