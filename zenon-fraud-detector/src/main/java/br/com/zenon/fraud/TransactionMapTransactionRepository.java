@@ -19,12 +19,17 @@ public class TransactionMapTransactionRepository implements TransactionRepositor
     }
 
     @Override
+    public Optional<List<Transaction>> getAllTransactions() {
+        return Optional.of(transactions.values().stream().toList());
+    }
+
+    @Override
     public void loadDataFromFile(String fileName) throws IOException {
         if (!transactions.isEmpty()) {
             return;
         }
         try (var lines = Files.lines(Path.of(fileName))) {
-            var content = lines.limit(MAX_SIZE).toList();
+            var content = lines/*.limit(MAX_SIZE)*/.toList();
             for (int i = 1; i < content.size(); i++) {
                 var row = content.get(i);
                 var cols = row.split(",");

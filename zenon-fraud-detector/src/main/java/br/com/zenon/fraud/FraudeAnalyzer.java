@@ -7,6 +7,8 @@ import java.util.stream.Collectors;
 
 public class FraudeAnalyzer {
 
+    private DecimalFormat df = new DecimalFormat("###0.00");;
+
     void printFraudAmount(List<Transaction> transactions) {
         long amount = transactions.stream()
                 .filter(Transaction::isFraud)
@@ -16,7 +18,6 @@ public class FraudeAnalyzer {
 
     void printMaxFraud(List<Transaction> transactions, int amount) {
         System.out.println("2. Top 3 Fraudes de Maior Valor:");
-        DecimalFormat df = new DecimalFormat("###0.00");
         transactions.stream()
                 .filter(Transaction::isFraud)
                 .map(Transaction::amount)
@@ -52,5 +53,15 @@ public class FraudeAnalyzer {
                 .map(Transaction::type)
                 .collect(Collectors.groupingBy(Enum::name, TreeMap::new, Collectors.counting()))
                 .forEach((key, value) -> System.out.println(" - " + key + ": " + value));
+    }
+
+    void printSize(List<Transaction> transactions) {
+        System.out.println("6. Total de linhas: " + transactions.size());
+    }
+
+    void printTransactionsSum(List<Transaction> transactions) {
+        Optional<BigDecimal> totalTransacionado = transactions.stream().map(Transaction::amount)
+                .reduce(BigDecimal::add);
+        totalTransacionado.ifPresent(value -> System.out.println("7. Total transacionado: " + df.format(value)));
     }
 }

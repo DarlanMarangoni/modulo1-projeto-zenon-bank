@@ -22,6 +22,11 @@ public class TransactionListTransactionRepository implements TransactionReposito
     }
 
     @Override
+    public Optional<List<Transaction>> getAllTransactions() {
+        return Optional.of(transactions);
+    }
+
+    @Override
     public void loadDataFromFile(String fileName) throws IOException {
         if (!transactions.isEmpty()) {
             return;

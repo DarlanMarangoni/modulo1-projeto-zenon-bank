@@ -1,6 +1,8 @@
 package br.com.zenon.fraud;
 
 import java.io.IOException;
+import java.text.DecimalFormat;
+import java.util.List;
 import java.util.Optional;
 
 public class Main {
@@ -8,16 +10,24 @@ public class Main {
     static void main() {
         String basePath = "/home/darlan/pos-graduacao/modulo1-projeto-zenon-bank/data/";
         String validFile = "PS_20174392719_1491204439457_log.csv";
-        String invalidFile = "paysim_with_bad_data.csv";
 
-        TransactionRepository transactionListTransactionRepository = new TransactionListTransactionRepository();
+        DecimalFormat decimalFormat = new DecimalFormat("###0.00");
+
         TransactionRepository transactionMapTransactionRepository = new TransactionMapTransactionRepository();
         try {
-            transactionListTransactionRepository.loadDataFromFile(basePath + validFile);
             transactionMapTransactionRepository.loadDataFromFile(basePath + validFile);
-            String originName = "C707662966";
-            print(transactionListTransactionRepository, originName);
-            print(transactionMapTransactionRepository, originName);
+
+            Optional<List<Transaction>> allTransactions = transactionMapTransactionRepository.getAllTransactions();
+
+            allTransactions.ifPresent(value -> {
+                var fraudeAnalyzer = new FraudeAnalyzer();
+                fraudeAnalyzer.printSize(value);
+                fraudeAnalyzer.printFraudAmount(value);
+                fraudeAnalyzer.printTransactionsSum(value);
+            });
+
+
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -35,13 +45,4 @@ public class Main {
                 transactionRepository.getClass().getSimpleName()  + " tempo: " +
                 (System.nanoTime() - init) + " ns");
     }
-
-    /*
-    * Transacao nao encontrada para o cliente C707662962
-    * Tempo de pesquisa usando: TransactionListTransactionRepository tempo: 12262187 ns
-    *
-    * Transacao nao encontrada para o cliente C707662962
-    * Tempo de pesquisa usando: TransactionMapTransactionRepository tempo: 194441 ns
-    *
-    * */
 }
