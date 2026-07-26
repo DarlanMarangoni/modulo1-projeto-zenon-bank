@@ -5,9 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
-public class TransactionReport implements TransactionParseOperation {
+public class EfficientTransactionIngestor implements TransactionParseOperation {
 
-    public Stream<Transaction> getTransactionStream(String fileName) {
+    public Stream<Transaction> readStream(String fileName) {
         try {
             var lines = Files.lines(Path.of(fileName));
             return lines

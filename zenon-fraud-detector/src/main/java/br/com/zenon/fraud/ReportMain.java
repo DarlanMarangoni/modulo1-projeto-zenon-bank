@@ -22,19 +22,19 @@ public class ReportMain {
         NumberFormat currencyInstance = DecimalFormat.getCurrencyInstance(locale);
         NumberFormat instance = DecimalFormat.getInstance(locale);
 
-        TransactionReport transactionMapTransactionRepository = new TransactionReport();
+        EfficientTransactionIngestor ingestor = new EfficientTransactionIngestor();
 
-        var size = transactionMapTransactionRepository.getTransactionStream(basePath + validFile)
+        var size = ingestor.readStream(basePath + validFile)
                 .count();
 
         System.out.println(reportBundle.getString("report.total.lines") + instance.format(size));
 
-        var count = transactionMapTransactionRepository.getTransactionStream(basePath + validFile)
+        var count = ingestor.readStream(basePath + validFile)
                 .filter(Transaction::isFraud)
                 .count();
         System.out.println(reportBundle.getString("report.total.fraud")  + instance.format(count));
 
-        var totalTransacionado = transactionMapTransactionRepository.getTransactionStream(basePath + validFile)
+        var totalTransacionado = ingestor.readStream(basePath + validFile)
                 .map(Transaction::amount)
                 .reduce(BigDecimal::add);
         totalTransacionado.ifPresent(value -> System.out.println(reportBundle.getString("report.total.transaction")  + currencyInstance.format(value)));

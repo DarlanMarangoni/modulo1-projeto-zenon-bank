@@ -1,11 +1,11 @@
 package br.com.zenon.fraud;
 
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.*;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class TransactionSQLRepository implements TransactionRepository {
 
@@ -78,44 +78,6 @@ public class TransactionSQLRepository implements TransactionRepository {
     }
 
     @Override
-    public Optional<List<Transaction>> getAllTransactions() {
-        return Optional.of(transactions.values().stream().toList());
-    }
-
-    @Override
-    public void loadDataFromFile(String fileName) throws IOException {
-        if (!transactions.isEmpty()) {
-            return;
-        }
-        try (var lines = Files.lines(Path.of(fileName))) {
-            var content = lines.limit(10_000).toList();
-            for (int i = 1; i < content.size(); i++) {
-                var row = content.get(i);
-                var cols = row.split(",");
-                try {
-                    isNotNull(cols);
-                    String originName = parseName(cols[3]);
-                    transactions.put(originName, new Transaction(
-                            parseStep(cols[0]),
-                            TransactionType.valueOf(cols[1]),
-                            BigDecimal.valueOf(parseDouble(cols[2], "amount ")),
-                            new TransactionCustomer(originName,
-                                    BigDecimal.valueOf(parseDouble(cols[4], "oldBalance ")),
-                                    BigDecimal.valueOf(parseDouble(cols[5], "newBalance "))),
-                            new TransactionCustomer(parseName(cols[6]),
-                                    BigDecimal.valueOf(parseDouble(cols[7], "oldBalance ")),
-                                    BigDecimal.valueOf(parseDouble(cols[8], "newBalance "))),
-                            cols[9].equals("1"),
-                            cols[10].equals("1")
-                    ));
-                } catch (Exception e) {
-                    System.err.println("Erro: " + row + " | " + e.getClass().getSimpleName() + ": " + e.getMessage());
-                }
-            }
-        }
-    }
-
-    @Override
     public void save(Transaction transaction) {
         String sql = """
                 insert into tb_transaction(step, type, amount, origin_name, origin_old_balance, origin_new_balance, recipient_name,
@@ -138,6 +100,39 @@ public class TransactionSQLRepository implements TransactionRepository {
             prepareStatement.setBoolean(11, transaction.isFlaggedFraud());
             int linhasAfetadas = prepareStatement.executeUpdate();
             System.out.println(linhasAfetadas + " linha(s) inserida(s)");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void saveMany(List<Transaction> transactions) {
+        String sql = """
+                insert into tb_transaction(step, type, amount, origin_name, origin_old_balance, origin_new_balance, recipient_name,
+                                           recipient_old_balance, recipient_new_balance, fraud, flagged_fraud)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """;
+        PreparedStatement prepareStatement = null;
+        try {
+            prepareStatement = connection.prepareStatement(sql);
+            connection.setAutoCommit(false);
+            for (Transaction transaction : transactions) {
+                prepareStatement.setInt(1, transaction.step());
+                prepareStatement.setString(2, transaction.type().name());
+                prepareStatement.setBigDecimal(3, transaction.amount());
+                prepareStatement.setString(4, transaction.origin().name());
+                prepareStatement.setBigDecimal(5, transaction.origin().newBalance());
+                prepareStatement.setBigDecimal(6, transaction.origin().oldBalance());
+                prepareStatement.setString(7, transaction.recipient().name());
+                prepareStatement.setBigDecimal(8, transaction.recipient().newBalance());
+                prepareStatement.setBigDecimal(9, transaction.recipient().oldBalance());
+                prepareStatement.setBoolean(10, transaction.isFraud());
+                prepareStatement.setBoolean(11, transaction.isFlaggedFraud());
+                prepareStatement.addBatch();
+            }
+            int[] results = prepareStatement.executeBatch();
+            connection.commit();
+            System.out.println(results.length + " linhas(s) inserida(s)");
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

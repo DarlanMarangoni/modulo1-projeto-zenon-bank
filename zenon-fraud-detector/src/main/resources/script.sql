@@ -14,6 +14,8 @@ SELECT step
 FROM tb_transaction
 where origin_name = 'TEste';
 
+select count(1) from tb_transaction;
+
 truncate tb_transaction;
 
 insert into tb_transaction(step, type, amount, origin_name, origin_old_balance, origin_new_balance, recipient_name,
