@@ -13,7 +13,7 @@ public class TransactionMapTransactionRepository implements TransactionRepositor
     Map<String, Transaction> transactions = new HashMap<>(0);
 
     @Override
-    public Optional<Transaction> findByTransactionName(String name) {
+    public Optional<Transaction> findByTransactionOriginName(String name) {
         return Optional.ofNullable(transactions.get(name))
                 .isPresent() ? Optional.of(transactions.get(name)) : Optional.empty();
     }
@@ -56,6 +56,6 @@ public class TransactionMapTransactionRepository implements TransactionRepositor
         }
     }
 
-
-
+    @Override
+    public void save(Transaction transaction) {}
 }

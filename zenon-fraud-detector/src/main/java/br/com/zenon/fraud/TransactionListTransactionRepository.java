@@ -15,7 +15,7 @@ public class TransactionListTransactionRepository implements TransactionReposito
     List<Transaction> transactions = new ArrayList<>(0);
 
     @Override
-    public Optional<Transaction> findByTransactionName(String name) {
+    public Optional<Transaction> findByTransactionOriginName(String name) {
         return transactions.stream()
                 .filter(transaction -> transaction.origin().name().equals(name))
                 .findFirst();
@@ -58,6 +58,8 @@ public class TransactionListTransactionRepository implements TransactionReposito
         }
     }
 
+    @Override
+    public void save(Transaction transaction) {}
 
 
 }

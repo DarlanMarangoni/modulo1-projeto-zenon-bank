@@ -6,10 +6,11 @@ import java.util.Optional;
 
 public interface TransactionRepository extends TransactionParseOperation {
 
-    Optional<Transaction> findByTransactionName(String name);
+    Optional<Transaction> findByTransactionOriginName(String name);
 
     Optional<List<Transaction>> getAllTransactions();
 
     void loadDataFromFile(String fileName) throws IOException;
 
+    void save(Transaction transaction);
 }
