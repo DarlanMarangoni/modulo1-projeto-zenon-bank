@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 public class FraudeAnalyzer {
 
-    private DecimalFormat df = new DecimalFormat("###0.00");;
+    private DecimalFormat df = new DecimalFormat("###0.00");
 
     void printFraudAmount(List<Transaction> transactions) {
         long amount = transactions.stream()
