@@ -11,7 +11,8 @@ public class EfficientTransactionIngestor implements TransactionParseOperation {
         try {
             var lines = Files.lines(Path.of(fileName));
             return lines
-                    .filter(line -> !line.startsWith("step"))
+                    .skip(1)
+                    .limit(10_000)
                     .map(line -> {
                 String[] cols = line.split(",");
                 isNotNull(cols);
