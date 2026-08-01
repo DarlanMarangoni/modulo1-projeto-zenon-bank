@@ -14,7 +14,8 @@ SELECT step
 FROM tb_transaction
 where origin_name = 'TEste';
 
-select count(1) from tb_transaction;
+select count(1)
+from tb_transaction;
 
 truncate tb_transaction;
 

@@ -2,28 +2,20 @@ package br.com.zenon.fraud;
 
 import java.math.BigDecimal;
 import java.sql.*;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public class TransactionSQLRepository implements TransactionRepository {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/unipds-modulo-1?useSSL=false&serverTimezone=UTC";
+    private static final String URL = "jdbc:mysql://localhost:3306/unipds-modulo-1?rewriteBatchedStatements=true";
     private static final String USER = "root";
     private static final String PASSWORD = "root123";
+    public static final int JDBC_BATCH_SIZE = 10_000;
 
     private Connection connection;
 
-    Map<String, Transaction> transactions = new HashMap<>(0);
-
     public TransactionSQLRepository() {
-        try {
-            connection = DriverManager.getConnection(URL, USER, PASSWORD);
-            System.out.println("Connection successful!");
-        } catch (SQLException e) {
-            throw new RuntimeException("Error on create database connection", e);
-        }
+        createConnection();
     }
 
     @Override
@@ -130,11 +122,25 @@ public class TransactionSQLRepository implements TransactionRepository {
                 prepareStatement.setBoolean(11, transaction.isFlaggedFraud());
                 prepareStatement.addBatch();
             }
-            int[] results = prepareStatement.executeBatch();
+            IO.println("Executando batches...");
+            prepareStatement.executeBatch();
             connection.commit();
-            System.out.println(results.length + " linhas(s) inserida(s)");
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                System.err.println();
+            }
+            e.printStackTrace();
+        }
+    }
+
+    private void createConnection() {
+        try {
+            connection = DriverManager.getConnection(URL, USER, PASSWORD);
+            System.out.println("Connection successful!");
+        } catch (SQLException e) {
+            throw new RuntimeException("Error on create database connection", e);
         }
     }
 }
